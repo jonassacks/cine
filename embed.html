@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cine — embed</title>
+  <meta name="robots" content="noindex">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -140,6 +141,12 @@
     const MANIFEST_URL = 'https://cineclips.jonas-374.workers.dev/';
     const AUDIO_SRC    = 'https://pub-4d2cbc4d9d64403d8814842155ac7f95.r2.dev/05_Passacaglia_320kbps-2ch.mp3';
 
+    /* ?names=off hides the clip file names. */
+    const SHOW_NAMES = new URLSearchParams(location.search).get('names') !== 'off';
+
+    /* Tell a surrounding page what the player is doing (first-frame, tap-to-start, error). */
+    function report(state) { if (parent !== window) parent.postMessage({ type: 'reeloop:' + state }, '*'); }
+
     let audioSrc  = AUDIO_SRC;
     let clips     = [];
     let index     = 0;
@@ -164,6 +171,7 @@
               .replace(/[-_]/g, ' ').trim();
     }
     function showName(name) {
+      if (!SHOW_NAMES) return;
       clearTimeout(nameTimer);
       clipNameEl.textContent = name;
       clipNameEl.classList.add('visible');
@@ -183,7 +191,7 @@
     }
     function skipBroken() {
       failCount++;
-      if (failCount >= clips.length) { showName('No playable clips'); return; }
+      if (failCount >= clips.length) { showName('No playable clips'); report('error'); return; }
       playAt(nextIndex());
     }
     function playAt(i) {
@@ -193,7 +201,7 @@
       const wanted = resolveSrc(clips[index]);
       if (!vid.src || !vid.src.endsWith(wanted.replace(/^.*\//, '/'))) { vid.src = wanted; vid.load(); }
       vid.play()
-        .then(() => { failCount = 0; swapTo(n); showName(cleanName(clips[index])); preloadNext(); })
+        .then(() => { report('first-frame'); failCount = 0; swapTo(n); showName(cleanName(clips[index])); preloadNext(); })
         .catch(() => skipBroken());
     }
 
@@ -245,16 +253,16 @@
         const audioList = (data && !Array.isArray(data) && data.audio) || [];
         clips = shuffle(list.filter(f => typeof f === 'string' && f.length > 0));
         if (audioList.length) audioSrc = audioList[0];
-        if (clips.length === 0) return;
+        if (clips.length === 0) { report('error'); return; }
 
         // Attempt muted autoplay; if blocked, reveal the tap-to-start poster.
         vids[0].src = resolveSrc(clips[0]);
         vids[0].load();
         vids[0].play()
-          .then(() => { showName(cleanName(clips[0])); preloadNext(); })
-          .catch(() => poster.classList.add('show'));
+          .then(() => { report('first-frame'); showName(cleanName(clips[0])); preloadNext(); })
+          .catch(() => { poster.classList.add('show'); report('tap-to-start'); });
       })
-      .catch(() => poster.classList.add('show'));
+      .catch(() => { poster.classList.add('show'); report('error'); });
   </script>
 
 </body>

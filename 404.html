@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>No such page | Jonas Sacks</title>
+  <meta name="description" content="This page does not exist.">
+  <meta name="robots" content="noindex">
+  <!-- Served for any missing path, so links resolve from the site root:
+       /cine/ on github.io, / on the custom domain. -->
+  <base href="/">
+  <script>if (location.pathname.startsWith('/cine/')) document.querySelector('base').href = '/cine/';</script>
+  <meta name="theme-color" content="#222222">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner">
+      <a class="header__logo" href="./" aria-label="Jonas Sacks, home"><img src="assets/logo.png" width="226" height="224" alt="Jonas Sacks"></a>
+      <nav class="tiles" aria-label="Main">
+        <a href="./">Reel</a>
+        <a href="about/">About</a>
+        <a href="rentals/">Rentals</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container section">
+      <p class="eyebrow">404</p>
+      <h1 class="title">No such page.</h1>
+      <div class="prose" style="margin-top:24px">
+        <p>The link is wrong or the page came down.</p>
+        <p><a class="action" href="./">Back to the reel</a></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <a class="footer__mail" href="mailto:mail@jonassacks.com">mail@jonassacks.com</a>
+      <p class="footer__meta"><a href="about/">About</a><a href="rentals/">Rentals</a><span>Brussels</span></p>
+    </div>
+  </footer>
+</body>
+</html>
